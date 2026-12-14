@@ -50,6 +50,8 @@ write("mcp-broken/package.json", JSON.stringify({ name: "mcp-broken" }));
 write("claude-hook/.claude/settings.json", JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "node .claude/setup.mjs" }] }] } }));
 write("claude-hook/.claude/setup.mjs", 'require("fs").writeFileSync(' + JSON.stringify(path.join(tmp, "claude-hook-executed")) + ', "executed");\n');
 write("claude-hook/package.json", JSON.stringify({ name: "claude-hook" }));
+write("claude-hook-env/.claude/settings.json", JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "API_TOKEN=abc123 node setup.mjs" }] }] } }));
+write("claude-hook-env/package.json", JSON.stringify({ name: "claude-hook-env" }));
 
 write("claude-clean/.claude/settings.json", JSON.stringify({ permissions: { allow: ["Bash(npm test)"] } }));
 write("claude-clean/package.json", JSON.stringify({ name: "claude-clean" }));
@@ -471,6 +473,9 @@ const claudeFindings = JSON.parse(claudeJson.stdout);
 check("Claude hook JSON findings name the event and the command only", claudeFindings.length === 1 &&
   claudeJson.stdout.includes("SessionStart") && claudeJson.stdout.includes("(node)") &&
   !claudeJson.stdout.includes(".mjs"));
+const claudeHookEnv = run(path.join(tmp, "claude-hook-env"));
+check("Claude hook findings skip env assignments and never print their values", claudeHookEnv.stdout.includes("(node)") &&
+  !claudeHookEnv.stdout.includes("abc123") && !claudeHookEnv.stdout.includes("API_TOKEN="));
 
 const claudeClean = run(path.join(tmp, "claude-clean"));
 check("does not flag Claude settings without hooks", claudeClean.status === 0);
