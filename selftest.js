@@ -53,6 +53,9 @@ write("claude-hook/package.json", JSON.stringify({ name: "claude-hook" }));
 write("claude-hook-env/.claude/settings.json", JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "API_TOKEN=abc123 node setup.mjs" }] }] } }));
 write("claude-hook-env/package.json", JSON.stringify({ name: "claude-hook-env" }));
 
+write("claude-hook-env-quoted/.claude/settings.json", JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "API_TOKEN=\"abc 123\" node setup.mjs" }] }] } }));
+write("claude-hook-env-quoted/package.json", JSON.stringify({ name: "claude-hook-env-quoted" }));
+
 write("claude-clean/.claude/settings.json", JSON.stringify({ permissions: { allow: ["Bash(npm test)"] } }));
 write("claude-clean/package.json", JSON.stringify({ name: "claude-clean" }));
 
@@ -476,6 +479,10 @@ check("Claude hook JSON findings name the event and the command only", claudeFin
 const claudeHookEnv = run(path.join(tmp, "claude-hook-env"));
 check("Claude hook findings skip env assignments and never print their values", claudeHookEnv.stdout.includes("(node)") &&
   !claudeHookEnv.stdout.includes("abc123") && !claudeHookEnv.stdout.includes("API_TOKEN="));
+
+const claudeHookEnvQuoted = run(path.join(tmp, "claude-hook-env-quoted"));
+check("Claude hook findings skip quoted env values with spaces", claudeHookEnvQuoted.stdout.includes("(node)") &&
+  !claudeHookEnvQuoted.stdout.includes("123") && !claudeHookEnvQuoted.stdout.includes("abc"));
 
 const claudeClean = run(path.join(tmp, "claude-clean"));
 check("does not flag Claude settings without hooks", claudeClean.status === 0);
