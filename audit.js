@@ -596,7 +596,7 @@ function checkClaudeSettings(file) {
       for (const hook of group) {
         if (!hook || typeof hook !== "object" || typeof hook.command !== "string" || !hook.command.trim()) continue;
         // Arguments can contain credentials; report the command name only.
-        const name = hook.command.trim().split(/\s+/).find((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w)) || "command";
+        const name = hook.command.trim().replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)(?:\s+|$))*/, "").split(/\s+/)[0] || "command";
         flag(file, "Claude Code " + event + " hook runs a command when the coding agent starts or uses tools in this folder (" + name + ")");
       }
     }
